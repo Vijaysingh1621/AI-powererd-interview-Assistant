@@ -1,5 +1,12 @@
-import { LandingPage } from "@/components/landing/LandingPage";
+import React from 'react'
+import Homepage from './pages/homepage/homepage'
 
-export default function Home() {
-  return <LandingPage />;
+const page = () => {
+  return (
+    <div>
+      <Homepage />
+    </div>
+  )
 }
+
+export default page
