@@ -32,10 +32,69 @@ import {
   Lock
 } from "lucide-react";
 import Link from "next/link";
+import { BlitzQLogo } from "@/components/ui/BlitzQLogo";
+import { useAuth } from "@/lib/supabase/auth-context";
+import { User, LogOut } from "lucide-react";
 
 export function LandingPage() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState("pro");
+
+  // Auth section component
+  const AuthSection = () => {
+    const { user, signOut, loading } = useAuth();
+
+    const handleSignOut = async () => {
+      try {
+        await signOut();
+      } catch (error) {
+        console.error('Error signing out:', error);
+      }
+    };
+
+    if (loading) {
+      return (
+        <div className="flex items-center space-x-3">
+          <div className="w-8 h-8 bg-gray-200 rounded-full animate-pulse"></div>
+        </div>
+      );
+    }
+
+    if (user) {
+      return (
+        <div className="flex items-center space-x-3">
+          <span className="text-sm text-gray-600">
+            Welcome, {user.email?.split('@')[0]}
+          </span>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleSignOut}
+            className="flex items-center space-x-1"
+          >
+            <LogOut className="w-4 h-4" />
+            <span>Logout</span>
+          </Button>
+          <Link href="/dashboard">
+            <Button size="sm" className="bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700">
+              Dashboard
+            </Button>
+          </Link>
+        </div>
+      );
+    }
+
+    return (
+      <div className="flex items-center space-x-3">
+        <Button variant="outline" size="sm">
+          Sign In
+        </Button>
+        <Button size="sm" className="bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700">
+          Start Free Trial
+        </Button>
+      </div>
+    );
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
@@ -44,34 +103,24 @@ export function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center space-x-2">
-              <div className="w-10 h-10 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-xl flex items-center justify-center">
-                <Brain className="w-6 h-6 text-white" />
-              </div>
-              <span className="text-xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-                InterviewAI
-              </span>
+              <BlitzQLogo width={40} height={40} showText={true} />
             </div>
 
             {/* Desktop Navigation */}
-            <div className="hidden md:flex items-center space-x-8">
-              <Link href="#features" className="text-gray-600 hover:text-blue-600 transition-colors">
+            <div className="hidden md:flex items-center space-x-6">
+              <Link href="#features" className="text-gray-600 hover:text-orange-600 transition-colors">
                 Features
               </Link>
-              <Link href="#pricing" className="text-gray-600 hover:text-blue-600 transition-colors">
+              <Link href="#pricing" className="text-gray-600 hover:text-orange-600 transition-colors">
                 Pricing
               </Link>
-              <Link href="#testimonials" className="text-gray-600 hover:text-blue-600 transition-colors">
+              <Link href="#testimonials" className="text-gray-600 hover:text-orange-600 transition-colors">
                 Reviews
               </Link>
-              <Link href="#demo" className="text-gray-600 hover:text-blue-600 transition-colors">
+              <Link href="#demo" className="text-gray-600 hover:text-orange-600 transition-colors">
                 Demo
               </Link>
-              <Button variant="outline" size="sm">
-                Sign In
-              </Button>
-              <Button size="sm" className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700">
-                Start Free Trial
-              </Button>
+              <AuthSection />
             </div>
 
             {/* Mobile menu button */}
@@ -90,25 +139,20 @@ export function LandingPage() {
           {isMenuOpen && (
             <div className="md:hidden py-4 border-t border-gray-200">
               <div className="flex flex-col space-y-4">
-                <Link href="#features" className="text-gray-600 hover:text-blue-600 transition-colors">
+                <Link href="#features" className="text-gray-600 hover:text-orange-600 transition-colors">
                   Features
                 </Link>
-                <Link href="#pricing" className="text-gray-600 hover:text-blue-600 transition-colors">
+                <Link href="#pricing" className="text-gray-600 hover:text-orange-600 transition-colors">
                   Pricing
                 </Link>
-                <Link href="#testimonials" className="text-gray-600 hover:text-blue-600 transition-colors">
+                <Link href="#testimonials" className="text-gray-600 hover:text-orange-600 transition-colors">
                   Reviews
                 </Link>
-                <Link href="#demo" className="text-gray-600 hover:text-blue-600 transition-colors">
+                <Link href="#demo" className="text-gray-600 hover:text-orange-600 transition-colors">
                   Demo
                 </Link>
                 <div className="flex flex-col space-y-2 pt-4">
-                  <Button variant="outline" size="sm">
-                    Sign In
-                  </Button>
-                  <Button size="sm" className="bg-gradient-to-r from-blue-600 to-indigo-600">
-                    Start Free Trial
-                  </Button>
+                  <AuthSection />
                 </div>
               </div>
             </div>
@@ -117,7 +161,7 @@ export function LandingPage() {
       </nav>
 
       {/* Hero Section */}
-      <section className="relative py-20 lg:py-32 overflow-hidden">
+      <section className="relative pt-24 pb-16 lg:pt-32 lg:pb-20 overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-r from-blue-600/10 to-indigo-600/10"></div>
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">
@@ -727,11 +771,8 @@ export function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid md:grid-cols-4 gap-8">
             <div>
-              <div className="flex items-center space-x-2 mb-6">
-                <div className="w-8 h-8 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-lg flex items-center justify-center">
-                  <Brain className="w-5 h-5 text-white" />
-                </div>
-                <span className="text-xl font-bold">InterviewAI</span>
+              <div className="mb-6">
+                <BlitzQLogo width={32} height={32} showText={true} className="text-white" />
               </div>
               <p className="text-gray-400 mb-6">
                 The future of technical interviews, powered by AI and designed for modern hiring teams.
@@ -779,7 +820,7 @@ export function LandingPage() {
 
           <div className="border-t border-gray-800 mt-12 pt-8 flex flex-col md:flex-row justify-between items-center">
             <p className="text-gray-400 text-sm">
-              © 2024 InterviewAI. All rights reserved.
+              © 2024 BlitzQ. All rights reserved.
             </p>
             <div className="flex items-center space-x-6 mt-4 md:mt-0">
               <span className="text-gray-400 text-sm">Made with ❤️ for better hiring</span>

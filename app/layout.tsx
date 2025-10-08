@@ -3,6 +3,7 @@ import { Inter, Poppins } from "next/font/google";
 import "./globals.css";
 
 import { Analytics } from "@vercel/analytics/react";
+import { AuthProvider } from "@/lib/supabase/auth-context";
 
 const inter = Inter({ subsets: ["latin"] });
 const poppins = Poppins({ 
@@ -12,8 +13,8 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: "InterviewAI - AI-Powered Interview Assistant",
-  description: "Transform your technical interviews with real-time AI assistance, intelligent transcription, and context-aware responses powered by cutting-edge LLMs and RAG technology.",
+  title: "BlitzQ - AI-Powered Interview Copilot",
+  description: "Master your technical interviews with BlitzQ's AI-powered interview copilot. Get real-time assistance, intelligent transcription, and context-aware responses powered by cutting-edge AI technology.",
 };
 
 export default function RootLayout({
@@ -24,9 +25,11 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${inter.className} ${poppins.variable}`}>
-        <div className="min-h-screen bg-white">
-          {children}
-        </div>
+        <AuthProvider>
+          <div className="min-h-screen bg-white">
+            {children}
+          </div>
+        </AuthProvider>
         <Analytics />
       </body>
     </html>

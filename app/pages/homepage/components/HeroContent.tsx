@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { GridMotion } from "@/components/ui/grid-motion"
 import { AnimatedGroup } from "./AnimatedGroup"
+import { BlitzQLogo } from "@/components/ui/BlitzQLogo"
 
 const transitionVariants = {
   item: {
@@ -37,13 +38,13 @@ const gridItems = [
 export const HeroContent = () => {
   return (
     <section>
-      <div className="relative pt-24 md:pt-36">
+      <div className="relative pt-28 md:pt-40">
         <div
           aria-hidden
           className="absolute inset-0 -z-10 size-full [background:radial-gradient(125%_125%_at_50%_100%,transparent_0%,var(--background)_75%)]"
         />
         <div className="mx-auto max-w-7xl px-6">
-          <div className="text-center sm:mx-auto lg:mr-auto lg:mt-0">
+          <div className="text-center sm:mx-auto lg:mr-auto lg:mt-[-40px]">
             <AnimatedGroup variants={transitionVariants}>
               <a
                 href="#features"
@@ -64,15 +65,28 @@ export const HeroContent = () => {
                 </div>
               </a>
 
+              {/* Hero Logo */}
+              <div className="flex justify-center mb-6 lg:mb-4 lg:mt-8 mt-10 ">
+                <div className="relative">
+                  <div className="absolute -inset-4 bg-gradient-to-r from-orange-500/20 to-orange-600/20 rounded-full blur-lg animate-pulse"></div>
+                  <BlitzQLogo 
+                    width={80} 
+                    height={80} 
+                    showText={false}
+                    className="relative animate-bounce"
+                  />
+                </div>
+              </div>
+
               <h1 className="mt-8 max-w-4xl mx-auto text-balance text-6xl md:text-7xl lg:mt-16 xl:text-[5.25rem]">
                 Ace Every Interview with{" "}
                 <span className="inline-block text-orange-500 text-6xl md:text-7xl xl:text-[5.25rem] font-semibold">
-                  AI Assistance
+                  BlitzQ
                 </span>
               </h1>
               <p className="mx-auto mt-8 max-w-2xl text-balance text-lg text-muted-foreground">
-                BlitzQ is your intelligent interview companion that provides real-time answers, helps you practice, 
-                and boosts your confidence. Powered by advanced AI to help you land your dream job.
+                Your intelligent AI-powered interview copilot that provides real-time answers, helps you practice, 
+                and boosts your confidence. Ace every interview and land your dream job.
               </p>
             </AnimatedGroup>
 

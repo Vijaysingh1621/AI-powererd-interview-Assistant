@@ -11,41 +11,47 @@ import {
   AlertCircle, 
   BarChart3,
   Target,
-  Award
+  Award,
+  CreditCard
 } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
+import { useAuth } from '@/lib/supabase/auth-context'
+import { useCredits } from '@/lib/hooks/useCredits'
 
 export function DashboardOverview() {
+  const { user, profile } = useAuth()
+  const { credits } = useCredits()
+
   const stats = [
     {
-      title: "Total Interviews",
-      value: "47",
-      change: "+12%",
-      trend: "up",
-      icon: Users,
+      title: "Available Credits",
+      value: credits?.current_credits?.toString() || "0",
+      change: credits?.current_credits && credits.current_credits > 5 ? "Good balance" : "Low balance",
+      trend: credits?.current_credits && credits.current_credits > 5 ? "up" : "down",
+      icon: CreditCard,
       color: "orange"
     },
     {
-      title: "Success Rate",
-      value: "89%",
-      change: "+5%",
+      title: "Total Interviews",
+      value: "0", // This would come from interviews table
+      change: "Getting started",
       trend: "up",
-      icon: TrendingUp,
+      icon: Users,
       color: "green"
     },
     {
-      title: "Avg Duration",
-      value: "45m",
-      change: "-3m",
-      trend: "down",
-      icon: Clock,
+      title: "Profile Complete",
+      value: profile?.is_onboarding_complete ? "100%" : "50%",
+      change: profile?.is_onboarding_complete ? "Complete" : "Needs completion",
+      trend: profile?.is_onboarding_complete ? "up" : "down",
+      icon: CheckCircle,
       color: "blue"
     },
     {
       title: "AI Assists",
-      value: "234",
-      change: "+18%",
+      value: credits?.credits_used?.toString() || "0",
+      change: "Credits used",
       trend: "up",
       icon: Zap,
       color: "orange"
@@ -90,7 +96,7 @@ export function DashboardOverview() {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold text-gray-900 mb-2">
-              Welcome back, Vijay! 👋
+              Welcome back, {profile?.name?.split(' ')[0] || user?.email?.split('@')[0] || 'there'}! 👋
             </h1>
             <p className="text-gray-600">
               You have 3 interviews scheduled today. Let's make them count!

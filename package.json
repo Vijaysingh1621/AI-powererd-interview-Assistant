@@ -18,6 +18,7 @@
     "@langchain/community": "^0.3.48",
     "@langchain/openai": "^0.5.16",
     "@langchain/pinecone": "^0.2.0",
+    "@next-auth/supabase-adapter": "^0.2.1",
     "@pinecone-database/pinecone": "^6.1.1",
     "@radix-ui/react-avatar": "^1.1.10",
     "@radix-ui/react-dialog": "^1.1.14",
@@ -29,6 +30,8 @@
     "@radix-ui/react-switch": "^1.1.0",
     "@radix-ui/react-tabs": "^1.1.12",
     "@radix-ui/react-toast": "^1.2.14",
+    "@supabase/ssr": "^0.7.0",
+    "@supabase/supabase-js": "^2.74.0",
     "@tavily/core": "^0.5.9",
     "@types/sharp": "^0.31.1",
     "@uidotdev/usehooks": "^2.4.1",
@@ -50,6 +53,7 @@
     "react-dom": "^18.3.1",
     "react-markdown": "^10.1.0",
     "sharp": "^0.34.2",
+    "stripe": "^19.1.0",
     "tailwind-merge": "^2.4.0",
     "tailwindcss-animate": "^1.0.7"
   },
@@ -63,6 +67,7 @@
     "eslint": "^8.57.0",
     "eslint-config-next": "14.1.0",
     "postcss": "^8.4.41",
+    "supabase": "^2.48.3",
     "tailwindcss": "^3.4.9",
     "typescript": "^5.5.4"
   }

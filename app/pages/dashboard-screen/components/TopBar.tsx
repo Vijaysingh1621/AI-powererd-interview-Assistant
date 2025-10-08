@@ -1,15 +1,27 @@
 'use client'
 
-import React from 'react'
-import { Menu, Bell, Search, MessageSquare, Zap } from 'lucide-react'
+import React, { useState } from 'react'
+import { Menu, Bell, Search, MessageSquare, Zap, User, LogOut, ChevronDown } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { useAuth } from '@/lib/supabase/auth-context'
+import { useRouter } from 'next/navigation'
+import { cn } from '@/lib/utils'
 
 interface TopBarProps {
   onMobileSidebarToggle: () => void
 }
 
 export function TopBar({ onMobileSidebarToggle }: TopBarProps) {
+  const { user, profile, signOut } = useAuth()
+  const router = useRouter()
+  const [showUserMenu, setShowUserMenu] = useState(false)
+
+  const handleSignOut = async () => {
+    await signOut()
+    router.push('/')
+  }
+
   return (
     <header className="bg-white border-b border-gray-200 px-6 py-4">
       <div className="flex items-center justify-between">
@@ -61,15 +73,60 @@ export function TopBar({ onMobileSidebarToggle }: TopBarProps) {
             <MessageSquare className="w-5 h-5 text-gray-600" />
           </button>
 
-          {/* User Avatar */}
-          <div className="flex items-center space-x-3">
-            <div className="w-8 h-8 bg-gradient-to-br from-orange-400 to-orange-600 rounded-full flex items-center justify-center">
-              <span className="text-white text-sm font-semibold">VS</span>
-            </div>
-            <div className="hidden md:block text-right">
-              <p className="text-sm font-medium text-gray-900">Vijay Singh</p>
-              <p className="text-xs text-gray-600">Online</p>
-            </div>
+          {/* User Avatar with Dropdown */}
+          <div className="relative">
+            <button
+              onClick={() => setShowUserMenu(!showUserMenu)}
+              className="flex items-center space-x-3 p-1 rounded-lg hover:bg-gray-50 transition-colors"
+            >
+              <div className="w-8 h-8 bg-gradient-to-br from-orange-400 to-orange-600 rounded-full flex items-center justify-center">
+                {profile?.avatar_url ? (
+                  <img 
+                    src={profile.avatar_url} 
+                    alt="Profile" 
+                    className="w-8 h-8 rounded-full object-cover"
+                  />
+                ) : (
+                  <span className="text-white text-sm font-semibold">
+                    {profile?.name?.charAt(0)?.toUpperCase() || user?.email?.charAt(0)?.toUpperCase() || 'U'}
+                  </span>
+                )}
+              </div>
+              <div className="hidden md:block text-right">
+                <p className="text-sm font-medium text-gray-900">
+                  {profile?.name || user?.email?.split('@')[0] || 'User'}
+                </p>
+                <p className="text-xs text-gray-600">Online</p>
+              </div>
+              <ChevronDown className="hidden md:block w-4 h-4 text-gray-500" />
+            </button>
+
+            {/* User Menu Dropdown */}
+            {showUserMenu && (
+              <div className="absolute right-0 top-full mt-2 w-48 bg-white border border-gray-200 rounded-lg shadow-lg py-2 z-50">
+                <div className="px-4 py-2 border-b border-gray-100">
+                  <p className="text-sm font-medium text-gray-900">
+                    {profile?.name || 'User'}
+                  </p>
+                  <p className="text-xs text-gray-600">{user?.email}</p>
+                </div>
+                <button
+                  onClick={() => setShowUserMenu(false)}
+                  className="w-full flex items-center space-x-3 px-4 py-2 text-left hover:bg-gray-50 transition-colors"
+                >
+                  <User className="w-4 h-4 text-gray-500" />
+                  <span className="text-sm text-gray-700">View Profile</span>
+                </button>
+                <hr className="my-1" />
+                <button
+                  onClick={handleSignOut}
+                  className="w-full flex items-center space-x-3 px-4 py-2 text-left hover:bg-red-50 transition-colors text-red-600"
+                >
+                  <LogOut className="w-4 h-4" />
+                  <span className="text-sm">Sign Out</span>
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </div>

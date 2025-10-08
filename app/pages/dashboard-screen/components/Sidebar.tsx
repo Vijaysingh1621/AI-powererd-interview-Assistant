@@ -12,9 +12,14 @@ import {
   Target,
   Menu,
   X,
-  Zap
+  Zap,
+  LogOut,
+  ChevronDown
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { BlitzQLogo } from '@/components/ui/BlitzQLogo'
+import { useAuth } from '@/lib/supabase/auth-context'
+import { useRouter } from 'next/navigation'
 
 interface SidebarProps {
   currentView: string
@@ -35,6 +40,15 @@ const sidebarItems = [
 ]
 
 export function Sidebar({ currentView, setCurrentView, isMobileOpen, setIsMobileOpen }: SidebarProps) {
+  const { user, profile, signOut } = useAuth()
+  const router = useRouter()
+  const [showUserMenu, setShowUserMenu] = React.useState(false)
+
+  const handleSignOut = async () => {
+    await signOut()
+    router.push('/')
+  }
+
   return (
     <>
       {/* Mobile Backdrop */}
@@ -53,14 +67,11 @@ export function Sidebar({ currentView, setCurrentView, isMobileOpen, setIsMobile
         <div className="flex flex-col h-full">
           {/* Logo Header */}
           <div className="flex items-center justify-between p-6 border-b border-gray-200">
-            <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-gradient-to-br from-orange-400 to-orange-600 rounded-xl flex items-center justify-center shadow-lg">
-                <Zap className="w-6 h-6 text-white" />
-              </div>
-              <span className="text-xl font-bold bg-gradient-to-r from-orange-600 to-orange-800 bg-clip-text text-transparent">
-                BlitzQ
-              </span>
-            </div>
+            <BlitzQLogo 
+              width={40}
+              height={40}
+              textClassName="text-xl font-bold bg-gradient-to-r from-orange-600 to-orange-800 bg-clip-text text-transparent"
+            />
             
             {/* Mobile Close Button */}
             <button
@@ -103,14 +114,71 @@ export function Sidebar({ currentView, setCurrentView, isMobileOpen, setIsMobile
 
           {/* User Profile Section */}
           <div className="p-4 border-t border-gray-200">
-            <div className="flex items-center space-x-3 p-3 rounded-lg bg-gradient-to-r from-orange-50 to-orange-100 border border-orange-200">
-              <div className="w-10 h-10 bg-gradient-to-br from-orange-400 to-orange-600 rounded-full flex items-center justify-center">
-                <User className="w-5 h-5 text-white" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-gray-900 truncate">Vijay Singh</p>
-                <p className="text-xs text-gray-600 truncate">Founder & Co-founder</p>
-              </div>
+            <div className="relative">
+              <button
+                onClick={() => setShowUserMenu(!showUserMenu)}
+                className="w-full flex items-center space-x-3 p-3 rounded-lg bg-gradient-to-r from-orange-50 to-orange-100 border border-orange-200 hover:from-orange-100 hover:to-orange-150 transition-all duration-200"
+              >
+                <div className="w-10 h-10 bg-gradient-to-br from-orange-400 to-orange-600 rounded-full flex items-center justify-center">
+                  {profile?.avatar_url ? (
+                    <img 
+                      src={profile.avatar_url} 
+                      alt="Profile" 
+                      className="w-10 h-10 rounded-full object-cover"
+                    />
+                  ) : (
+                    <User className="w-5 h-5 text-white" />
+                  )}
+                </div>
+                <div className="flex-1 min-w-0 text-left">
+                  <p className="text-sm font-semibold text-gray-900 truncate">
+                    {profile?.name || user?.email?.split('@')[0] || 'User'}
+                  </p>
+                  <p className="text-xs text-gray-600 truncate">
+                    {profile?.role || 'Member'}
+                  </p>
+                </div>
+                <ChevronDown className={cn(
+                  "w-4 h-4 text-gray-500 transition-transform duration-200",
+                  showUserMenu && "rotate-180"
+                )} />
+              </button>
+
+              {/* User Menu Dropdown */}
+              {showUserMenu && (
+                <div className="absolute bottom-full left-0 right-0 mb-2 bg-white border border-gray-200 rounded-lg shadow-lg py-2 z-50">
+                  <button
+                    onClick={() => {
+                      setCurrentView('profile')
+                      setShowUserMenu(false)
+                      setIsMobileOpen(false)
+                    }}
+                    className="w-full flex items-center space-x-3 px-4 py-2 text-left hover:bg-gray-50 transition-colors"
+                  >
+                    <User className="w-4 h-4 text-gray-500" />
+                    <span className="text-sm text-gray-700">View Profile</span>
+                  </button>
+                  <button
+                    onClick={() => {
+                      setCurrentView('settings')
+                      setShowUserMenu(false)
+                      setIsMobileOpen(false)
+                    }}
+                    className="w-full flex items-center space-x-3 px-4 py-2 text-left hover:bg-gray-50 transition-colors"
+                  >
+                    <Settings className="w-4 h-4 text-gray-500" />
+                    <span className="text-sm text-gray-700">Settings</span>
+                  </button>
+                  <hr className="my-1" />
+                  <button
+                    onClick={handleSignOut}
+                    className="w-full flex items-center space-x-3 px-4 py-2 text-left hover:bg-red-50 transition-colors text-red-600"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    <span className="text-sm">Sign Out</span>
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </div>

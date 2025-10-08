@@ -1,11 +1,16 @@
 "use client"
 
 import * as React from "react"
-import { Menu, X } from "lucide-react"
+import { Menu, X, User, LogOut } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Logo } from "./Logo"
+import { BlitzQLogo } from "@/components/ui/BlitzQLogo"
 import { cn } from "@/lib/utils"
 import { useOptimizedScroll } from "./hooks"
+import { useAuth } from "@/lib/supabase/auth-context"
+import { AuthModal } from "@/components/auth/AuthModal"
+import { OnboardingModal } from "@/components/auth/OnboardingModal"
+import { BlitzQLoader } from "@/components/ui/BlitzQLoader"
+import { useRouter } from "next/navigation"
 
 const menuItems = [
   { name: "Features", href: "#features" },
@@ -18,28 +23,65 @@ const menuItems = [
 export const Header = () => {
   const [menuState, setMenuState] = React.useState(false)
   const [isScrolled, setIsScrolled] = React.useState(false)
+  const [showAuthModal, setShowAuthModal] = React.useState(false)
+  const [showOnboarding, setShowOnboarding] = React.useState(false)
+  const [authMode, setAuthMode] = React.useState<'signin' | 'signup'>('signin')
+  
+  const { user, profile, loading, signOut } = useAuth()
+  const router = useRouter()
 
   useOptimizedScroll(() => {
     setIsScrolled(window.scrollY > 50)
   })
 
+  // Check if user needs onboarding
+  React.useEffect(() => {
+    if (user && profile && !profile.is_onboarding_complete) {
+      setShowOnboarding(true)
+    }
+  }, [user, profile])
+
   const toggleMenu = React.useCallback(() => {
     setMenuState(prev => !prev)
   }, [])
+
+  const handleSignIn = () => {
+    setAuthMode('signin')
+    setShowAuthModal(true)
+  }
+
+  const handleSignUp = () => {
+    setAuthMode('signup')
+    setShowAuthModal(true)
+  }
+
+  const handleSignOut = async () => {
+    await signOut()
+    router.push('/')
+  }
+
+  const handleDashboard = () => {
+    router.push('/dashboard')
+  }
+
+  const handleOnboardingComplete = () => {
+    setShowOnboarding(false)
+    router.push('/dashboard')
+  }
 
   return (
     <header>
       <nav data-state={menuState && "active"} className="fixed z-20 w-full px-2 group">
         <div
           className={cn(
-            "mx-auto mt-1 max-w-4xl px-4 transition-all duration-300 lg:px-8",
-            isScrolled && "bg-background/50 max-w-3xl rounded-2xl border backdrop-blur-lg lg:px-4",
+            "mx-auto mt-1 max-w-7xl px-4 transition-all duration-300 lg:px-8",
+            isScrolled && "bg-background/50 max-w-7xl rounded-2xl border backdrop-blur-lg lg:px-4",
           )}
         >
           <div className="relative flex flex-wrap items-center justify-between gap-6 py-3 lg:gap-0 lg:py-0">
             <div className="flex w-full justify-between lg:w-auto">
               <a href="/" aria-label="home" className="flex items-center space-x-2">
-                <Logo />
+                <BlitzQLogo width={32} height={32} showText={true} />
               </a>
 
               <button
@@ -83,24 +125,73 @@ export const Header = () => {
                 </ul>
               </div>
               <div className="flex w-full flex-col space-y-3 sm:flex-row sm:gap-3 sm:space-y-0 md:w-fit">
-                <Button variant="outline" size="sm" className={cn(isScrolled && "lg:hidden")}>
-                  <span>Sign In</span>
-                </Button>
-                <Button
-                  size="sm"
-                  className={cn(
-                    isScrolled
-                      ? "lg:inline-flex bg-orange-500 hover:bg-orange-600"
-                      : "hidden bg-orange-500 hover:bg-orange-600",
-                  )}
-                >
-                  <span>Try Free</span>
-                </Button>
+                {loading ? (
+                  <BlitzQLoader size="sm" message="Loading..." />
+                ) : user ? (
+                  <div className="flex items-center space-x-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handleDashboard}
+                      className="flex items-center space-x-2"
+                    >
+                      <User className="w-4 h-4" />
+                      <span className="hidden sm:inline">
+                        {profile?.name || user.email?.split('@')[0] || 'Dashboard'}
+                      </span>
+                      <span className="sm:hidden">Dashboard</span>
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handleSignOut}
+                      className="flex items-center space-x-2"
+                    >
+                      <LogOut className="w-4 h-4" />
+                      <span className="hidden sm:inline">Sign Out</span>
+                    </Button>
+                  </div>
+                ) : (
+                  <>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handleSignIn}
+                      className={cn(isScrolled && "lg:hidden")}
+                    >
+                      <span>Sign In</span>
+                    </Button>
+                    <Button
+                      size="sm"
+                      onClick={handleSignUp}
+                      className={cn(
+                        isScrolled
+                          ? "lg:inline-flex bg-orange-500 hover:bg-orange-600"
+                          : "hidden bg-orange-500 hover:bg-orange-600",
+                      )}
+                    >
+                      <span>Try Free</span>
+                    </Button>
+                  </>
+                )}
               </div>
             </div>
           </div>
         </div>
       </nav>
+      
+      {/* Auth Modal */}
+      <AuthModal
+        isOpen={showAuthModal}
+        onClose={() => setShowAuthModal(false)}
+        defaultTab={authMode}
+      />
+      
+      {/* Onboarding Modal */}
+      <OnboardingModal
+        isOpen={showOnboarding}
+        onComplete={handleOnboardingComplete}
+      />
     </header>
   )
 }

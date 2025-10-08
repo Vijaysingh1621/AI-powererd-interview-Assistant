@@ -9,6 +9,8 @@ import {
   Analytics,
   Settings,
   Profile,
+  ProfileView,
+  SettingsView,
   AIAssistant,
   UpcomingInterviews,
   PerformanceMetrics
@@ -29,9 +31,9 @@ export default function Dashboard() {
       case 'analytics':
         return <Analytics />
       case 'settings':
-        return <Settings />
+        return <SettingsView />
       case 'profile':
-        return <Profile />
+        return <ProfileView />
       case 'ai-assistant':
         return <AIAssistant />
       case 'upcoming':
